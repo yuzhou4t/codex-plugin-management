@@ -1,8 +1,8 @@
 # Skill 清单
 
-核对日期：2026-12-12。当前仓库纳入同步 27 个用户级 Skill，另列出 2 个明确排除项；Codex 的 `.system` 目录、空目录和插件缓存不计入统计。
+核对日期：2026-12-12。当前仓库纳入同步 26 个用户级 Skill，另列出 2 个明确排除项；Codex 的 `.system` 目录、空目录和插件缓存不计入统计。
 
-## 跨平台自动安装（21）
+## 跨平台自动安装（20）
 
 | Skill | 来源 / 定位 |
 | --- | --- |
@@ -20,7 +20,6 @@
 | `ima-skill` | 已安装的 IMA OpenAPI Skill 快照 |
 | `ltci-public-data-engineering` | 自维护；长护险公共数据工程 |
 | `paper-terminology-translation-explanation` | 自维护；论文术语翻译与解释 |
-| `personal-frontend-builder` | 自维护；个人前端构建与前端开发提示词整理，Codex / AntiGravity 共用 |
 | `project-docs-sync` | 自维护；项目文档同步与交接 |
 | `project-orientation` | 自维护；打开、理解和安全启动项目 |
 | `stabilize-local-agent-project` | 自维护；阻止无界扫描、Git/worktree 失控和磁盘留存膨胀 |
@@ -50,8 +49,8 @@
 
 ## 自动安装规则
 
-- macOS：安装 `skills/` 与 `skills-macos/`，共 27 个 Skill。
-- Windows：只安装 `skills/`，共 21 个 Skill。
+- macOS：安装 `skills/` 与 `skills-macos/`，共 26 个 Skill。
+- Windows：只安装 `skills/`，共 20 个 Skill。
 - 两个平台都会从 `codex-subagent-team` 安装 4 个用户级 Subagent；只覆盖这 4 个受管名称，保留其他 Agent。
 - 两个平台都会安装 `marketplace/` 中固定的 5 个插件。
 - 安装脚本不会删除不属于本仓库的其他 Skill、Agent 或插件。

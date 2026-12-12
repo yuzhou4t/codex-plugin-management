@@ -155,9 +155,9 @@ class InstallAgentsTests(unittest.TestCase):
             self.assertTrue((codex_home / "skills" / "codex-subagent-team" / "SKILL.md").is_file())
             self.assertTrue((codex_home / "agents" / "sol_executor.toml").is_file())
             self.assertFalse((user_home / ".codex" / "skills").exists())
-            shared_skill = codex_home / "skills" / "personal-frontend-builder"
+            shared_skill = codex_home / "skills" / "code-promo-video"
             self.assertTrue(shared_skill.is_symlink())
-            self.assertEqual(shared_skill.resolve(), (REPO / "skills" / "personal-frontend-builder").resolve())
+            self.assertEqual(shared_skill.resolve(), (REPO / "skills" / "code-promo-video").resolve())
             self.assertIn("plugin add token-usage-inspector@plugin-management --json", (root / "codex-arguments.log").read_text())
 
     def test_powershell_installer_maintains_the_same_atomic_registration_boundary(self) -> None:
