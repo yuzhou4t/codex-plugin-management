@@ -89,8 +89,10 @@ class ActionRootTests(unittest.TestCase):
 
     def test_operation_allowlist_and_deletion_boundary_are_both_enforced(self):
         with tempfile.TemporaryDirectory() as temporary:
-            home = Path(temporary) / 'home'
-            application = Path(temporary) / 'applications' / 'Example'
+            # Production allowlists use real paths, including macOS /var -> /private/var.
+            temporary = Path(temporary).resolve()
+            home = temporary / 'home'
+            application = temporary / 'applications' / 'Example'
             home.mkdir()
             application.mkdir(parents=True)
             allowed = {str(application)}
@@ -105,8 +107,10 @@ class ActionRootTests(unittest.TestCase):
 
     def test_symlink_cannot_escape_home_deletion_boundary(self):
         with tempfile.TemporaryDirectory() as temporary:
-            home = Path(temporary) / 'home'
-            target = Path(temporary) / 'outside'
+            # Production allowlists use real paths, including macOS /var -> /private/var.
+            temporary = Path(temporary).resolve()
+            home = temporary / 'home'
+            target = temporary / 'outside'
             home.mkdir()
             target.mkdir()
             link = home / 'link'

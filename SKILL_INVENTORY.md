@@ -1,6 +1,6 @@
 # Skill 清单
 
-核对日期：2026-11-20。当前仓库纳入同步 30 个用户级 Skill，另列出 2 个明确排除项；Codex 的 `.system` 目录、空目录和插件缓存不计入统计。
+核对日期：2026-12-12。当前仓库纳入同步 27 个用户级 Skill，另列出 2 个明确排除项；Codex 的 `.system` 目录、空目录和插件缓存不计入统计。
 
 ## 跨平台自动安装（21）
 
@@ -28,20 +28,17 @@
 | `sync-skill-to-github` | 自维护；安全审查并将新建或下载的 Skill 同步到 GitHub |
 | `ui-direction-alignment` | 自维护；大幅改版的界面方向对齐、测量与真实页面验收 |
 
-## 仅由 macOS 自动安装（9）
+## 仅由 macOS 自动安装（6）
 
-这些 Skill 值得备份和同步，但目前依赖 `/Users/yuzhou4tc/...` 项目路径或 macOS 专属行为，所以 Windows 安装脚本不会自动部署。
+这些 Skill 值得备份和同步，但目前依赖本机项目路径或 macOS 专属行为，所以 Windows 安装脚本不会自动部署。
 
 | Skill | 依赖原因 |
 | --- | --- |
 | `ai-charging-station-daily` | 绑定本机 `AI充电站` 项目路径 |
-| `architecture-weaver` | 绑定本机 Obsidian / HypoWeaver 路径 |
 | `hft-article-production` | 依赖本机 HFT 工作流和配套 Skill |
 | `hft-write` | 依赖本机 HFT 基准材料路径 |
-| `journal-watch-paper-workflow` | 绑定本机 journal workshop 项目路径 |
 | `obsidian-study-vault-workflow` | 绑定本机 Obsidian 仓库路径 |
 | `paper-reading-10-step` | 绑定本机 Obsidian 阅读库路径 |
-| `science-workshop-journal-tracking` | 绑定本机 journal workshop 项目路径 |
 | `uninstall-macos-tool` | macOS 专属卸载流程 |
 
 ## 不进入仓库（2）
@@ -49,11 +46,11 @@
 | Skill | 排除原因 |
 | --- | --- |
 | `ima-skill.backup-20260801-155403` | 过期备份，避免与当前 `ima-skill` 重复和误加载 |
-| `hatch-pet` | Codex 当前系统托管的 curated Skill，不在私有仓库重复固定旧副本 |
+| `hatch-pet` | 已退役的本地宠物打包工具，不随仓库安装 |
 
 ## 自动安装规则
 
-- macOS：安装 `skills/` 与 `skills-macos/`，共 30 个 Skill。
+- macOS：安装 `skills/` 与 `skills-macos/`，共 27 个 Skill。
 - Windows：只安装 `skills/`，共 21 个 Skill。
 - 两个平台都会从 `codex-subagent-team` 安装 4 个用户级 Subagent；只覆盖这 4 个受管名称，保留其他 Agent。
 - 两个平台都会安装 `marketplace/` 中固定的 5 个插件。

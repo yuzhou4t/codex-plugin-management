@@ -1,5 +1,6 @@
 """Execute documented local setup and JSON examples without making API calls."""
 import json
+import importlib.util
 import os
 from pathlib import Path
 import re
@@ -25,7 +26,7 @@ class ImaExamplesTests(unittest.TestCase):
         return match[1]
 
     def test_all_module_wrappers_resolve_custom_and_default_codex_home(self):
-        for doc in ('SKILL.md', 'knowledge-base/SKILL.md', 'notes/SKILL.md'):
+        for doc in ('SKILL.md', 'knowledge-base/guide.md', 'notes/guide.md'):
             snippet = self.setup_snippet((IMA / doc).read_text(encoding='utf-8'))
             for custom in (False, True):
                 with self.subTest(doc=doc, custom=custom), tempfile.TemporaryDirectory() as temporary:
@@ -44,7 +45,7 @@ class ImaExamplesTests(unittest.TestCase):
                     self.assertEqual(json.loads(output), ['openapi/test', '{"name":"a\\"b"}'])
 
     def test_custom_home_preflight_runs_outside_the_skill_directory(self):
-        document = (IMA / 'knowledge-base/SKILL.md').read_text(encoding='utf-8')
+        document = (IMA / 'knowledge-base/guide.md').read_text(encoding='utf-8')
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)
             codex_home = root / 'custom codex'
@@ -59,7 +60,7 @@ class ImaExamplesTests(unittest.TestCase):
             self.assertEqual(result['file_name'], sample.name)
 
     def test_upload_json_builders_preserve_filename_and_dynamic_fields(self):
-        document = (IMA / 'knowledge-base/SKILL.md').read_text(encoding='utf-8')
+        document = (IMA / 'knowledge-base/guide.md').read_text(encoding='utf-8')
         builders = {}
         for name in ('REPEATED_BODY', 'CREATE_MEDIA_BODY', 'ADD_KNOWLEDGE_BODY'):
             match = re.search(r'^' + name + r'=\$\(node -e .*?^\' -- .*?\)$', document, re.M | re.S)
@@ -82,9 +83,89 @@ class ImaExamplesTests(unittest.TestCase):
                     self.assertEqual(body['knowledge_base_id'], env['KB_ID'])
                 self.assertFalse((Path(temporary) / 'SHOULD_NOT_EXIST').exists())
 
+    def test_upload_grant_is_read_from_stdin_only(self):
+        script = IMA / 'knowledge-base/scripts/cos-upload.cjs'
+        grant = {'secret_id': 'temporary-id', 'secret_key': 'temporary-key', 'token': 'test-token',
+                 'bucket_name': 'example-123', 'region': 'ap-test', 'cos_key': 'file.pdf'}
+        response = {'code': 0, 'data': {'media_id': 'media-1', 'cos_credential': grant}}
+        with tempfile.TemporaryDirectory() as directory:
+            stub = Path(directory) / 'offline.cjs'
+            stub.write_text("""
+const { EventEmitter } = require('node:events');
+const assert = require('node:assert/strict');
+require('node:https').request = (options, callback) => {
+  assert.equal(options.headers['x-cos-security-token'], 'test-token');
+  assert.ok(!process.argv.includes('test-token'));
+  const req = new EventEmitter();
+  req.write = () => {};
+  req.end = () => {
+    const res = new EventEmitter();
+    res.statusCode = 200;
+    res.resume = () => {};
+    callback(res);
+    res.emit('end');
+  };
+  return req;
+};
+""", encoding='utf-8')
+            command = ['node', '-r', str(stub), str(script), '--file', str(stub), '--content-type', 'text/plain']
+            for body, extra, success in [(json.dumps(response), [], True), ('bad-json', [], False),
+                                         ('{"code":1}', [], False), (json.dumps(response), ['--token', 'test-token'], False)]:
+                result = subprocess.run(command + extra, input=body, text=True, capture_output=True)
+                self.assertEqual(result.returncode == 0, success, result.stderr)
+                for field in ('secret_id', 'secret_key', 'token'):
+                    self.assertNotIn(grant[field], result.stdout + result.stderr)
+                if success:
+                    self.assertEqual(json.loads(result.stdout), {'media_id': 'media-1', 'cos_key': 'file.pdf'})
+
+    def test_api_rejects_credentials_in_argv(self):
+        result = subprocess.run(['node', str(IMA / 'ima_api.cjs'), 'openapi/test', '{}',
+                                 '{"apiKey":"test-value"}'], text=True, capture_output=True)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn('命令行', result.stderr)
+        self.assertNotIn('test-value', result.stderr + result.stdout)
+
+    def test_only_the_root_is_a_discoverable_skill(self):
+        self.assertEqual(list(IMA.rglob('SKILL.md')), [IMA / 'SKILL.md'])
+        for module in ('notes', 'knowledge-base'):
+            self.assertTrue((IMA / module / 'guide.md').is_file())
+            self.assertIn(f'{module}/guide.md', (IMA / 'SKILL.md').read_text(encoding='utf-8'))
+
     def test_no_stale_claude_install_paths_remain(self):
         for doc in IMA.rglob('*.md'):
             self.assertNotIn('.claude/skills/ima-skill', doc.read_text(encoding='utf-8'), str(doc))
+
+
+class MattLinksTests(unittest.TestCase):
+    def test_only_repairs_missing_official_targets(self):
+        spec = importlib.util.spec_from_file_location('repair_matt_links', REPO / 'scripts/repair_matt_links.py')
+        repair = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(repair)
+        with tempfile.TemporaryDirectory() as temp:
+            home = Path(temp).resolve()
+            cache = home / 'cache'
+            root = cache / '2'
+            manifest = root / '.claude-plugin/plugin.json'
+            manifest.parent.mkdir(parents=True)
+            names = ['code-review', 'ask-matt', 'custom', 'valid', 'absent', 'ordinary']
+            manifest.write_text(json.dumps({'name': 'mattpocock-skills', 'version': '2',
+                                            'skills': ['skills/' + name for name in names]}))
+            for name in names:
+                folder = root / 'skills' / name
+                folder.mkdir(parents=True)
+                (folder / 'SKILL.md').touch()
+            for host in ('.cursor', '.agents'):
+                links = home / host / 'skills'
+                links.mkdir(parents=True)
+                (links / 'ordinary').mkdir()
+                (links / 'valid').symlink_to(root / 'skills/valid')
+                (links / 'custom').symlink_to(home / 'other/custom')
+                for name in ['ask-matt', 'code-review']:
+                    (links / name).symlink_to(cache / '1/skills' / name)
+            planned = list(repair.repairs(home, cache))
+            self.assertEqual({link for link, _ in planned},
+                             {home / host / 'skills/code-review' for host in ('.cursor', '.agents')})
+            self.assertTrue(all(target == root / 'skills/code-review' for _, target in planned))
 
 
 class GuidanceTests(unittest.TestCase):

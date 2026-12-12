@@ -2,12 +2,12 @@
 
 这个仓库用于在多台电脑之间同步自维护的 Codex Skill，以及经过固定版本整理的第三方 Skill / 插件快照。当前支持 macOS 和 Windows。
 
-当前纳入同步 30 个 Skill：21 个可跨平台自动安装，9 个依赖本机项目路径或 macOS 能力；另列出 2 个明确排除项。完整清单见 [`SKILL_INVENTORY.md`](SKILL_INVENTORY.md)。
+当前纳入同步 27 个 Skill：21 个可跨平台自动安装，6 个依赖本机项目路径或 macOS 能力；另列出 2 个明确排除项。完整清单见 [`SKILL_INVENTORY.md`](SKILL_INVENTORY.md)。
 
 ## 仓库内容
 
 - `skills/`：21 个跨平台 Skill。macOS 与 Windows 安装脚本都会安装；其中 `codex-subagent-team` 还携带 4 个模型专用 Subagent 配置。
-- `skills-macos/`：9 个依赖 macOS 或这台 Mac 项目路径的 Skill。只由 macOS 安装脚本安装。
+- `skills-macos/`：6 个依赖 macOS 或这台 Mac 项目路径的 Skill。只由 macOS 安装脚本安装。
 - `marketplace/`：名为 `plugin-management` 的本地 marketplace，当前包含 Build Web Apps、Test Android Apps、Zotero、HyperFrames 和 Token Usage Inspector。
 - `profiles/`：经过脱敏的全局 Agent 工作规则和 Codex 偏好模板；不会覆盖机器上的完整配置。
 - `skills/personal-frontend-builder/` 与 `skills/code-promo-video/`：跨平台前端构建与代码宣传片制作 Skill，Codex 和 AntiGravity 等多 Agent 共用同一份源文件。
@@ -61,11 +61,11 @@ codex plugin marketplace add mattpocock/skills
 codex plugin add mattpocock-skills@mattpocock
 ```
 
-2026-10-14 已切换到官方主分支 `49dd158d1076134a641b33efb035946536778336`（上游版本号仍为 `1.3.1`），移除此前的本地包和旧 curated 安装；4 个技能中的中文命名与标题定制已撤销。官方说明见 [mattpocock/skills](https://github.com/mattpocock/skills)。
+2026-12-12 核对官方插件版本为 `1.3.2`。升级后在 macOS 运行 `python3 scripts/repair_matt_links.py` 检查共享目录和 Cursor 指向旧缓存的链接。确认清单后加 `--apply` 只修复已有断链，保留本仓自维护的 `ask-matt`。官方说明见 [mattpocock/skills](https://github.com/mattpocock/skills)。
 
 ## AntiGravity 与跨 Agent Skill 互通
 
-本机 AntiGravity 通过 `~/.gemini/config/skills/` 中的链接直接读取仓库源文件：自维护的 `personal-frontend-builder`、`code-promo-video`，以及 Build Web Apps 插件的 `frontend-app-builder`。前两者也同步链接供 Codex 等 Agent 共用；后者在 Codex 中由插件提供。修改仓库源文件后，各端无需再维护另一份副本。GSAP 动效专题则链接到这台 Mac 已安装的 Codex `gsap` Skill，仅在项目使用 GSAP 时启用。
+本机 AntiGravity 通过 `~/.gemini/config/skills/` 中的链接直接读取仓库源文件：自维护的 `personal-frontend-builder`、`code-promo-video`，以及 Build Web Apps 插件的 `frontend-app-builder`。前两者也同步链接供 Codex 等 Agent 共用；后者在 Codex 中由插件提供。修改仓库源文件后，各端无需再维护另一份副本。GSAP 动效专题仅在项目使用 GSAP 时启用。
 
 在另一台 Mac 克隆仓库并安装 Codex Skill 后，于仓库根目录执行以下命令建立 AntiGravity 链接（目标位置已有文件时命令会停止，不会覆盖）：
 
@@ -76,7 +76,7 @@ ln -s "$PWD/skills/code-promo-video" "$HOME/.gemini/config/skills/code-promo-vid
 ln -s "$PWD/marketplace/plugins/build-web-apps/skills/frontend-app-builder" "$HOME/.gemini/config/skills/frontend-app-builder"
 ```
 
-这台 Mac 还把已安装的 Codex `gsap` Skill 链接给 AntiGravity；它依赖本机路径，不在上面的跨设备命令中。不要复制 Figma、Canva、Vercel 等依赖其插件工具的 Skill 当作通用指令。Mac 安装脚本会把新安装的 `personal-frontend-builder` 与 `code-promo-video` 链接到仓库，重跑时保留链接；Windows 安装脚本仍复制 Skill 文件。
+已有多个宿主使用同一份 Skill 时，让各入口链接同一仓库目录，避免独立副本随时间分叉。Antigravity 的 Git、项目定向、文档同步、GSAP 和 IMA 可复用同一来源。不要复制 Figma、Canva、Vercel 等依赖其插件工具的 Skill 当作通用指令。Mac 安装脚本会把新安装的 `personal-frontend-builder` 与 `code-promo-video` 链接到仓库，重跑时保留链接；Windows 安装脚本仍复制 Skill 文件。
 
 ## 更新
 
@@ -108,7 +108,7 @@ python3 scripts/doctor.py
 
 ## Skill 自动同步到 GitHub
 
-同步范围以可复用的通用 Skill 为主。本机专用、个人教学或绑定私有项目与数据的 Skill 默认仅保留在本机，不要求上传，也不以本机安装目录与仓库完全一致为目标。已有 `skills-macos/` 条目按现有清单保留；后续新增或更新仍需单独判断是否适合上传。
+此仓库公开可见。个人配置、审查报告、运行记录和第三方未授权源码留在本机。同步范围以可复用的通用 Skill 为主。本机专用、个人教学或绑定私有项目与数据的 Skill 默认仅保留在本机，不要求上传，也不以本机安装目录与仓库完全一致为目标。已有 `skills-macos/` 条目按现有清单保留；后续新增或更新仍需单独判断是否适合上传。
 
 `sync-skill-to-github` 用于在新建或修改自维护 Skill 后完成敏感信息扫描、复制、校验、定点提交和推送。飞书、Agently 等第三方 Skill 不复制到本仓库，只把官方 well-known 或 GitHub 下载链接登记到 `manifests/external-skills.json`，让新 Agent 直接从上游安装。凭据、运行状态及未确认的本机路径会阻止上传。
 

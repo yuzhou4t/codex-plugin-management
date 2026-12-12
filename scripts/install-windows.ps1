@@ -46,6 +46,18 @@ Get-ChildItem -LiteralPath $SkillsSourceDir -Directory | ForEach-Object {
     if (Test-Path -LiteralPath $skillFile -PathType Leaf) {
         $targetDir = Join-Path $CodexSkillsDir $_.Name
         New-Item -ItemType Directory -Path $targetDir -Force | Out-Null
+        if ($_.Name -eq "ima-skill") {
+            foreach ($module in @("notes", "knowledge-base")) {
+                $moduleDir = Join-Path $targetDir $module
+                $old = Join-Path $moduleDir "SKILL.md"
+                $backup = Join-Path $moduleDir "guide.previous.md"
+                if ((Test-Path -LiteralPath $old -PathType Leaf) -and
+                    -not (Test-Path -LiteralPath $backup) -and
+                    ((Get-Content -LiteralPath $old -TotalCount 1) -match '^# (Notes|Knowledge Base) ')) {
+                    Move-Item -LiteralPath $old -Destination $backup
+                }
+            }
+        }
         Copy-Item -Path (Join-Path $_.FullName "*") -Destination $targetDir -Recurse -Force
         Write-Host "Installed Skill: $($_.Name)"
         $InstalledSkillCount++

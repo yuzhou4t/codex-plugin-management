@@ -7,7 +7,8 @@
 | Astra | `--harness codex --model gpt-6-astra --effort high` |
 | Codex，未点名模型 | `--harness codex --model gpt-6.1-sol --effort xhigh` |
 | Grok Build | `--harness grok --model grok-4.7-xhigh` |
-| Cursor AO / CLI | `--harness cursor --model grok-4.7-xhigh` |
+| Cursor AO / CLI 执行任务 | `--harness cursor --model grok-4.7-xhigh` |
+| AO 评审，未另行指定 | `--harness cursor --model grok-4.7-high` |
 | Cloud Agent / Background Composer | `model: grok-4.7`，`model_params: {"reasoning_effort":"xhigh"}`；续跑或 reply 同样显式传参 |
 
 保留用户的模型限制：助手及被委派者不使用 Claude 系列或 Claude API，包括 Sonnet、Opus、Haiku、Fable，以及可能落到 Claude 的 default / auto。用户本人在自己 IDE 里的选择不代表授权助手代开或推荐。Cloud 省略模型曾落到 Sonnet，不能省略。

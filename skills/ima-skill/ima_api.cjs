@@ -205,6 +205,9 @@ async function main() {
   try {
     const body = parseBody(rawBody);
     const options = parseOptions(rawOptions, rest);
+    if (options?.apiKey || options?.clientId) {
+      throw new Error('请通过环境变量或本机配置提供 IMA 凭据，不要在命令行参数中提供。');
+    }
     const resp = await imaApi(apiPath, body, options);
     process.stdout.write(resp);
   } catch (err) {

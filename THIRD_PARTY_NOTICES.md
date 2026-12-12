@@ -9,7 +9,7 @@ This repository vendors snapshots of third-party Codex Skills and plugins so tha
 | `gsap` | based on `aed9cfd3277740755f6bfc1155c7aa645403b760` | [greensock/gsap-skills](https://github.com/greensock/gsap-skills) | MIT upstream | Locally consolidated entry point; the eight original topics are retained under `skills/gsap/references/`, with frontmatter removed and cross-links adjusted. |
 | `storage-analyzer` | `651a45affc65919c0e3facc6124f1656d43c4ad2` | [KKKKhazix/khazix-skills](https://github.com/KKKKhazix/khazix-skills) | MIT | Local files were byte-for-byte equivalent to this revision when imported. |
 | `aihot` | compared with `651a45affc65919c0e3facc6124f1656d43c4ad2` | [KKKKhazix/khazix-skills](https://github.com/KKKKhazix/khazix-skills) | MIT upstream | Locally adapted version; it intentionally differs from the reviewed upstream revision. |
-| `ima-skill` | local package metadata `1.1.8` | [IMA](https://ima.qq.com) | No license file included in the installed package | Kept in this private synchronization repository; re-check redistribution terms before making it public. |
+| `ima-skill` | local package metadata `1.1.8` | [IMA](https://ima.qq.com) | No license file included in the installed package | Existing snapshot with local credential-handling fixes. Verify redistribution terms before adding any more upstream material. |
 
 Copies of the MIT license texts reviewed for GSAP Skills and Khazix Skills are stored under `third_party/licenses/`.
 

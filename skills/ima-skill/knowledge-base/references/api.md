@@ -504,7 +504,7 @@ POST /openapi/wiki/v1/get_media_info
 
 ```bash
 # 有扩展名（自动推断）
-# First initialize IMA_SKILL_DIR as shown in ../SKILL.md.
+# First initialize IMA_SKILL_DIR as shown in ../guide.md.
 node "$IMA_SKILL_DIR/knowledge-base/scripts/preflight-check.cjs" --file report.pdf
 
 # 无扩展名或扩展名不可识别（需传入 content-type）

@@ -110,31 +110,21 @@ CREATE_MEDIA_BODY=$(node -e '
   const [name, size, contentType, kb, ext] = process.argv.slice(1);
   process.stdout.write(JSON.stringify({file_name: name, file_size: Number(size), content_type: contentType, knowledge_base_id: kb, file_ext: ext}));
 ' -- "$FILE_NAME" "$FILE_SIZE" "$CONTENT_TYPE" "$KB_ID" "$FILE_EXT")
-CREATE_MEDIA_RESP=$(ima_api "openapi/wiki/v1/create_media" "$CREATE_MEDIA_BODY")
-# Extract media_id, url, and cos_credential fields. code≠0 → terminate.
-# COS_URL is the file's accessible URL — used for verification in Step 6.
+# 完整响应含临时密钥。关闭命令追踪，直接通过管道传给上传脚本，不打印响应。
+set +x
+set -o pipefail
 
-# ── Step 5: cos-upload.cjs ← ⛔ GATE 5 (non-zero = STOP) ──
-# ⚠️ Large files may exceed default 120s timeout — set --timeout explicitly.
-node "$IMA_SKILL_DIR/knowledge-base/scripts/cos-upload.cjs" \
-  --file "/path/to/report.pdf" \
-  --secret-id "<cos_credential.secret_id>" \
-  --secret-key "<cos_credential.secret_key>" \
-  --token "<cos_credential.token>" \
-  --bucket "<cos_credential.bucket_name>" \
-  --region "<cos_credential.region>" \
-  --cos-key "<cos_credential.cos_key>" \
-  --content-type "$CONTENT_TYPE" \
-  --start-time "<cos_credential.start_time>" \
-  --expired-time "<cos_credential.expired_time>" \
-  --timeout 300000
-# ⛔ Non-zero exit → STOP HERE. Do NOT proceed to step 7.
+# ── Step 5: cos-upload.cjs ──
+if ! UPLOADED=$(ima_api "openapi/wiki/v1/create_media" "$CREATE_MEDIA_BODY" |
+  node "$IMA_SKILL_DIR/knowledge-base/scripts/cos-upload.cjs" \
+    --file "/path/to/report.pdf" --content-type "$CONTENT_TYPE" --timeout 300000); then
+  exit 1
+fi
 
-# ── Step 6: add_knowledge ← ⛔ GATE 2 (title = file_name) ──
-# ONLY execute if Step 5 succeeded (exit code 0).
-# add_knowledge will verify the file was uploaded — no separate verify step needed.
-MEDIA_ID="<media_id>"
-COS_KEY="<cos_credential.cos_key>"
+# ── Step 6: add_knowledge ──
+# 只有成功上传后，脚本才输出 media_id 和 cos_key。
+MEDIA_ID=$(printf '%s' "$UPLOADED" | node -p 'JSON.parse(require("fs").readFileSync(0,"utf8")).media_id')
+COS_KEY=$(printf '%s' "$UPLOADED" | node -p 'JSON.parse(require("fs").readFileSync(0,"utf8")).cos_key')
 ADD_KNOWLEDGE_BODY=$(node -e '
   const [name, mediaType, mediaId, kb, cosKey, size] = process.argv.slice(1);
   process.stdout.write(JSON.stringify({media_type: Number(mediaType), media_id: mediaId, title: name, knowledge_base_id: kb, file_info: {cos_key: cosKey, file_size: Number(size), file_name: name}}));

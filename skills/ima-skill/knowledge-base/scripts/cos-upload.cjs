@@ -70,7 +70,7 @@ function buildAuthorization({ secretId, secretKey, method, pathname, headers, st
 }
 
 // --- Upload via PUT Object ---
-function upload(args) {
+function upload(args, mediaId) {
   const secretId = args['secret-id'];
   const secretKey = args['secret-key'];
   const { token } = args;
@@ -121,14 +121,12 @@ function upload(args) {
   };
 
   const req = https.request(options, (res) => {
-    let body = '';
-    res.on('data', (chunk) => (body += chunk));
+    res.resume();
     res.on('end', () => {
       if (res.statusCode >= 200 && res.statusCode < 300) {
-        console.log(`Upload successful (HTTP ${res.statusCode})`);
-        process.exit(0);
+        console.log(JSON.stringify({ media_id: mediaId, cos_key: cosKey }));
       } else {
-        console.error(`COS upload failed (HTTP ${res.statusCode}): ${body}`);
+        console.error(`COS upload failed (HTTP ${res.statusCode})`);
         process.exit(1);
       }
     });
@@ -153,12 +151,33 @@ function upload(args) {
 function main() {
   const args = parseArgs(process.argv);
 
-  const missing = REQUIRED.filter((k) => !args[k]);
-  if (missing.length) {
-    console.error(`Missing required arguments: ${missing.map((k) => `--${k}`).join(', ')}`);
-    console.error(
-      `Usage: node cos-upload.cjs --file <path> --secret-id <sid> --secret-key <skey> --token <token> --bucket <bucket> --region <region> --cos-key <key> [--content-type <mime>] [--start-time <ts>] [--expired-time <ts>] [--timeout <ms>]`,
-    );
+  // Only the create_media response on stdin may supply upload credentials.
+  if (Object.keys(args).some(key => !['file', 'content-type', 'timeout'].includes(key))) {
+    console.error('Pass the create_media response via stdin, not command arguments.');
+    process.exit(1);
+  }
+  let response;
+  try {
+    response = JSON.parse(fs.readFileSync(0, 'utf8'));
+  } catch {
+    console.error('Invalid create_media response.');
+    process.exit(1);
+  }
+  const data = response?.data;
+  const credential = data?.cos_credential;
+  if (response?.code !== 0 || !data?.media_id || !credential) {
+    console.error('create_media did not return a valid upload grant.');
+    process.exit(1);
+  }
+  Object.assign(args, {
+    'secret-id': credential.secret_id, 'secret-key': credential.secret_key,
+    token: credential.token, bucket: credential.bucket_name, region: credential.region,
+    'cos-key': credential.cos_key, 'start-time': credential.start_time,
+    'expired-time': credential.expired_time,
+  });
+  if (REQUIRED.some(key => !args[key]) || !/^[a-z0-9-]+$/.test(args.bucket) ||
+      !/^[a-z0-9-]+$/.test(args.region)) {
+    console.error('Missing or invalid upload parameters.');
     process.exit(1);
   }
 
@@ -168,7 +187,7 @@ function main() {
     process.exit(1);
   }
 
-  upload(args);
+  upload(args, data.media_id);
 }
 
 main();

@@ -48,14 +48,16 @@ API base path: `openapi/note/v1`
 
 ### 图片预检与写入流程
 
+以下命令需要原安装包附带的 `notes/scripts/note-images.cjs`。若缺少该工具，先从可信的原安装包恢复，不要跳过预检。
+
 1. **获取原始内容：** 本地路径和 `file://` 本地 URI 直接读取；`http/https` 图片跟随重定向下载且不携带用户凭证；data URL 先解码。
 2. **原始预检：** 校验大小、允许的 MIME、真实文件签名及 MIME/签名一致性。下载失败、登录页/HTML、非图片响应、超限或签名不匹配时立即拒绝。
 3. **预处理后写入：** 预检全部通过后，将每张图片规范化为单图 data URL；全部图片预处理成功后才按原顺序调用 `append_doc`。任一批次失败立即停止，已成功批次不回滚。
 
 ```bash
-node "$SKILL_DIR/notes/scripts/note-images.cjs" \
+node "$IMA_SKILL_DIR/notes/scripts/note-images.cjs" \
   --note-id "笔记ID" --file "/path/to/content.md" --dry-run
-node "$SKILL_DIR/notes/scripts/note-images.cjs" \
+node "$IMA_SKILL_DIR/notes/scripts/note-images.cjs" \
   --note-id "笔记ID" --file "/path/to/content.md"
 ```
 

@@ -50,6 +50,14 @@ for skills_source_dir in "${SKILLS_SOURCE_DIRS[@]}"; do
       continue
     fi
     mkdir -p "$target_dir"
+    if [[ "$skill_name" == "ima-skill" ]]; then
+      for module in notes knowledge-base; do
+        old="$target_dir/$module/SKILL.md"
+        if [[ -f "$old" && ! -L "$old" && ! -L "$target_dir/$module" ]] && head -n 1 "$old" | grep -Eq '^# (Notes|Knowledge Base) '; then
+          mv -n "$old" "$target_dir/$module/guide.previous.md"
+        fi
+      done
+    fi
     cp -R "$skill_dir"/. "$target_dir"/
     echo "Installed Skill: $skill_name"
     (( installed_skill_count += 1 ))
