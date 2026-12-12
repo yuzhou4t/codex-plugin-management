@@ -2,15 +2,14 @@
 
 这个仓库用于在多台电脑之间同步自维护的 Codex Skill，以及经过固定版本整理的第三方 Skill / 插件快照。当前支持 macOS 和 Windows。
 
-当前纳入同步 26 个 Skill：20 个可跨平台自动安装，6 个依赖本机项目路径或 macOS 能力；另列出 2 个明确排除项。完整清单见 [`SKILL_INVENTORY.md`](SKILL_INVENTORY.md)。
+当前纳入同步 17 个 Skill：14 个可跨平台自动安装，3 个依赖本机项目路径或 macOS 能力；另列出 2 个明确排除项。完整清单见 [`SKILL_INVENTORY.md`](SKILL_INVENTORY.md)。
 
 ## 仓库内容
 
-- `skills/`：20 个跨平台 Skill。macOS 与 Windows 安装脚本都会安装；其中 `codex-subagent-team` 还携带 4 个模型专用 Subagent 配置。
-- `skills-macos/`：6 个依赖 macOS 或这台 Mac 项目路径的 Skill。只由 macOS 安装脚本安装。
+- `skills/`：14 个跨平台 Skill。macOS 与 Windows 安装脚本都会安装；其中 `codex-subagent-team` 还携带 4 个模型专用 Subagent 配置。
+- `skills-macos/`：3 个依赖 macOS 或这台 Mac 项目路径的 Skill。只由 macOS 安装脚本安装。
 - `marketplace/`：名为 `plugin-management` 的本地 marketplace，当前包含 Build Web Apps、Test Android Apps、Zotero、HyperFrames 和 Token Usage Inspector。
 - `profiles/`：经过脱敏的全局 Agent 工作规则和 Codex 偏好模板；不会覆盖机器上的完整配置。
-- `skills/code-promo-video/` 用于制作代码驱动的宣传片，Codex、Cursor 和 Antigravity 共用同一份源文件。
 - `skills/gsap/`：与本机合并版一致的 GSAP Skill，原 8 个专题保留为按需读取的参考资料。
 - `manifests/`：插件、外部 Skill 来源和经同步 Skill 的可审计清单。
 - `THIRD_PARTY_NOTICES.md`：第三方 Skill / 插件的来源、版本和许可证说明。
@@ -43,7 +42,7 @@ cd codex-plugin-management
 powershell -ExecutionPolicy Bypass -File .\scripts\install-windows.ps1
 ```
 
-Windows 默认安装 `skills/` 中的 20 个跨平台 Skill 和 `codex-subagent-team` 携带的 4 个 Subagent，不安装 `skills-macos/`。Skill、Subagent 和角色注册默认写入当前用户的 `%USERPROFILE%\.codex\`；设置 `CODEX_HOME` 时三者统一改用该目录。macOS 专属 Skill 仍保存在仓库中，迁移对应项目并修改其中的绝对路径后可以手动安装。
+Windows 默认安装 `skills/` 中的 14 个跨平台 Skill 和 `codex-subagent-team` 携带的 4 个 Subagent，不安装 `skills-macos/`。Skill、Subagent 和角色注册默认写入当前用户的 `%USERPROFILE%\.codex\`；设置 `CODEX_HOME` 时三者统一改用该目录。macOS 专属 Skill 仍保存在仓库中，迁移对应项目并修改其中的绝对路径后可以手动安装。
 
 自定义 Codex CLI 路径：
 
@@ -65,17 +64,16 @@ codex plugin add mattpocock-skills@mattpocock
 
 ## AntiGravity 与跨 Agent Skill 互通
 
-本机 Antigravity 通过 `~/.gemini/config/skills/` 中的链接读取自维护的 `code-promo-video` 和 Build Web Apps 插件的 `frontend-app-builder`。Codex 通过插件加载后者。仅在使用 GSAP 的项目中启用对应动效专题。
+本机 Antigravity 通过 `~/.gemini/config/skills/` 中的链接读取 Build Web Apps 插件的 `frontend-app-builder`。Codex 通过插件加载该 Skill。仅在使用 GSAP 的项目中启用对应动效专题。
 
 在另一台 Mac 克隆仓库并安装 Codex Skill 后，于仓库根目录执行以下命令建立 AntiGravity 链接（目标位置已有文件时命令会停止，不会覆盖）：
 
 ```bash
 mkdir -p "$HOME/.gemini/config/skills"
-ln -s "$PWD/skills/code-promo-video" "$HOME/.gemini/config/skills/code-promo-video"
 ln -s "$PWD/marketplace/plugins/build-web-apps/skills/frontend-app-builder" "$HOME/.gemini/config/skills/frontend-app-builder"
 ```
 
-已有多个宿主使用同一份 Skill 时，让各入口链接同一仓库目录，避免独立副本随时间分叉。Antigravity 的 Git、项目定向、文档同步、GSAP 和 IMA 可复用同一来源。不要复制 Figma、Canva、Vercel 等依赖其插件工具的 Skill 当作通用指令。Mac 安装脚本会把新安装的 `code-promo-video` 链接到仓库，重跑时保留链接；Windows 安装脚本仍复制 Skill 文件。
+已有多个宿主使用同一份 Skill 时，让各入口链接同一仓库目录，避免独立副本随时间分叉。Antigravity 的 Git、项目定向、文档同步、GSAP 和 IMA 可复用同一来源。不要复制 Figma、Canva、Vercel 等依赖其插件工具的 Skill 当作通用指令。macOS 安装脚本会保留已指向仓库源目录的链接，遇到其他目标时停止。
 
 ## 更新
 

@@ -137,6 +137,9 @@ class InstallAgentsTests(unittest.TestCase):
             fake_codex = root / "codex"
             fake_codex.write_text('#!/bin/sh\nprintf "%s\\n" "$*" >> "$CODEX_ARGS_LOG"\nexit 0\n', encoding="utf-8")
             fake_codex.chmod(0o755)
+            shared_skill = codex_home / "skills" / "git-finish"
+            shared_skill.parent.mkdir(parents=True)
+            shared_skill.symlink_to(REPO / "skills" / shared_skill.name, target_is_directory=True)
 
             result = subprocess.run(
                 ["zsh", str(REPO / "scripts" / "install-macos.sh")],
@@ -155,9 +158,14 @@ class InstallAgentsTests(unittest.TestCase):
             self.assertTrue((codex_home / "skills" / "codex-subagent-team" / "SKILL.md").is_file())
             self.assertTrue((codex_home / "agents" / "sol_executor.toml").is_file())
             self.assertFalse((user_home / ".codex" / "skills").exists())
-            shared_skill = codex_home / "skills" / "code-promo-video"
             self.assertTrue(shared_skill.is_symlink())
-            self.assertEqual(shared_skill.resolve(), (REPO / "skills" / "code-promo-video").resolve())
+            self.assertEqual(shared_skill.resolve(), (REPO / "skills" / shared_skill.name).resolve())
+            expected = {
+                skill.parent.name
+                for source in ("skills", "skills-macos")
+                for skill in (REPO / source).glob("*/SKILL.md")
+            }
+            self.assertEqual({p.name for p in (codex_home / "skills").iterdir()}, expected)
             self.assertIn("plugin add token-usage-inspector@plugin-management --json", (root / "codex-arguments.log").read_text())
 
     def test_powershell_installer_maintains_the_same_atomic_registration_boundary(self) -> None:

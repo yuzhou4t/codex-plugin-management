@@ -20,29 +20,11 @@
       "origin": "self"
     },
     {
-      "name": "code-promo-video",
-      "sourceUrl": null,
-      "version": null,
-      "license": null,
-      "recordedAt": "2026-11-20",
-      "category": "skills",
-      "origin": "self"
-    },
-    {
       "name": "codex-subagent-team",
       "sourceUrl": null,
       "version": null,
       "license": null,
       "recordedAt": "2026-09-12",
-      "category": "skills",
-      "origin": "self"
-    },
-    {
-      "name": "demo-release-checklist",
-      "sourceUrl": null,
-      "version": null,
-      "license": null,
-      "recordedAt": "2026-10-18",
       "category": "skills",
       "origin": "self"
     },
@@ -61,15 +43,6 @@
       "version": null,
       "license": null,
       "recordedAt": "2026-08-13",
-      "category": "skills",
-      "origin": "self"
-    },
-    {
-      "name": "ui-direction-alignment",
-      "sourceUrl": null,
-      "version": null,
-      "license": null,
-      "recordedAt": "2026-10-18",
       "category": "skills",
       "origin": "self"
     }
